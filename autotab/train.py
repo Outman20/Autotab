@@ -9,13 +9,14 @@ from autotab.profiling import detect_problem_type
 
 def train_baseline(df: pd.DataFrame, target: str, test_size: float = 0.2):
     """Train a baseline model and return (pipeline, metrics)."""
+    df = df.dropna(subset=[target])
     problem_type = detect_problem_type(df, target)
 
     X = df.drop(columns=[target])
     y = df[target]
 
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=42
+        X, y, test_size=0.2, random_state=42
     )
 
     if problem_type == 'classification':

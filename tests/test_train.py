@@ -34,3 +34,13 @@ def test_trained_pipeline_can_predcit(taxi_df):
     pipeline, _ = train_baseline(taxi_df.drop(columns=["tip"]), "fare")
     predictions = pipeline.predict(taxi_df.drop(columns=["fare", "tip"]))
     assert len(predictions) == len(taxi_df)
+
+def test_train_baseline_drops_rows_with_missing_target():
+    n = 20
+    df = pd.DataFrame({
+        "distance": [float(i) for i in range(n)],
+        "fare": [2.0 * i + 5 for i in range(n)],
+    })
+    df.loc[3, "fare"] = None   # hueco en el target
+    pipeline, metrics = train_baseline(df, "fare")
+    assert "mae" in metrics
