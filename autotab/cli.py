@@ -7,7 +7,7 @@ import pandas as pd
 from autotab.compare import compare_models
 from autotab.profiling import profile_dataset
 from autotab.train import train_baseline
-
+from autotab.tune import tune_random_forest
 
 def print_profile(profile: dict) -> None:
     """Print a dataset profile in a readable way."""
@@ -44,6 +44,12 @@ def main():
     compare_parser.add_argument("--cv", type=int, default=5,
                                 help="Number of cross-validation folds")
 
+    tune_parser = subparser.add_parser("tune", help="Tune Random Forest with Optuna")
+    tune_parser.add_argument("data", help="Path to a CSV file")
+    tune_parser.add_argument("--target", required=True, help="Column to predict")
+    tune_parser.add_argument("--trials", type=int, default=20,
+                             help="Number of Optuna trials")
+    
     args = parser.parse_args()
 
     if args.command == "train":
@@ -68,6 +74,14 @@ def main():
         ranking = compare_models(df, args.target, cv=args.cv)
         print(ranking.to_string(index=False, float_format="%.4f"))
         print(f"\nBest model: {ranking.loc[0, 'model']}")
+
+    elif args.command == "tune":
+        df = pd.read_csv(args.data)
+        params, score = tune_random_forest(df, args.target, n_trials=args.trials)
+        print("Best parameters:")
+        for name, value in params.items():
+            print(f"  {name}: {value}")
+        print(f"Best score: {score:.4f}")
 
 
 if __name__ == "__main__":
