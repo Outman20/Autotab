@@ -8,6 +8,7 @@ from autotab.compare import compare_models
 from autotab.profiling import profile_dataset
 from autotab.train import train_baseline
 from autotab.tune import tune_random_forest
+from autotab.tracking import log_ranking
 
 def print_profile(profile: dict) -> None:
     """Print a dataset profile in a readable way."""
@@ -43,7 +44,8 @@ def main():
     compare_parser.add_argument("--target", required=True, help="Column to predict")
     compare_parser.add_argument("--cv", type=int, default=5,
                                 help="Number of cross-validation folds")
-
+    compare_parser.add_argument("--track", action="store_true",
+                                help="Log results to MLflow")
     tune_parser = subparser.add_parser("tune", help="Tune Random Forest with Optuna")
     tune_parser.add_argument("data", help="Path to a CSV file")
     tune_parser.add_argument("--target", required=True, help="Column to predict")
@@ -74,6 +76,9 @@ def main():
         ranking = compare_models(df, args.target, cv=args.cv)
         print(ranking.to_string(index=False, float_format="%.4f"))
         print(f"\nBest model: {ranking.loc[0, 'model']}")
+        if args.track:
+            log_ranking(ranking, args.data)
+            print("Results logged to MLflow")
 
     elif args.command == "tune":
         df = pd.read_csv(args.data)

@@ -3,3 +3,4 @@ scikit-learn
 joblib
 pytest
 optuna==5.1.0
+mlflow==3.18.0
