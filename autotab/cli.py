@@ -7,7 +7,7 @@ import pandas as pd
 from autotab.train import train_baseline
 
 def main():
-    parser = argparse.ArgumentParser(prog="autotaab", description="AutoML for tabular data")
+    parser = argparse.ArgumentParser(prog="autotab", description="AutoML for tabular data")
     subparser = parser.add_subparsers(dest="command", required=True)
 
     train_parser = subparser.add_parser("train", help="Train a baseline model")
