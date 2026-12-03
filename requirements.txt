@@ -2,3 +2,4 @@ pandas
 scikit-learn
 joblib
 pytest
+optuna==5.1.0
