@@ -4,6 +4,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from autotab.compare import compare_models
 from autotab.profiling import profile_dataset
 from autotab.train import train_baseline
 
@@ -37,6 +38,12 @@ def main():
     profile_parser.add_argument("data", help="Path to a CSV file")
     profile_parser.add_argument("--target", help="Column to predict (optional)")
 
+    compare_parser = subparser.add_parser("compare", help="Compare several models")
+    compare_parser.add_argument("data", help="Path to a CSV file")
+    compare_parser.add_argument("--target", required=True, help="Column to predict")
+    compare_parser.add_argument("--cv", type=int, default=5,
+                                help="Number of cross-validation folds")
+
     args = parser.parse_args()
 
     if args.command == "train":
@@ -55,6 +62,12 @@ def main():
     elif args.command == "profile":
         df = pd.read_csv(args.data)
         print_profile(profile_dataset(df, args.target))
+
+    elif args.command == "compare":
+        df = pd.read_csv(args.data)
+        ranking = compare_models(df, args.target, cv=args.cv)
+        print(ranking.to_string(index=False, float_format="%.4f"))
+        print(f"\nBest model: {ranking.loc[0, 'model']}")
 
 
 if __name__ == "__main__":
