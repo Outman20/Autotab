@@ -19,6 +19,18 @@ A record of bugs found during development, their root cause and how they were fi
 - **Impact:** The file was not covered by `.gitignore` and could have been committed.
 - **Fix:** Corrected the default path and deleted the stray file.
 
+## 4. Training crashed when the target had missing values
+- **Symptom:** `ValueError: Input contains NaN` in `mean_absolute_error`.
+- **Cause:** The imputer only fills the features (X). Rows with an empty target reached the train/test split.
+- **Fix:** Drop rows with a missing target at the start of `train_baseline` (`dropna(subset=[target])`).
+- **Prevention:** Added a regression test.
+
+## 5. Dates with different formats became NaN
+- **Symptom:** `extract_date_features` returned NaN for `2024-03-10` when the first row was `2024-01-05 14:30`.
+- **Cause:** `pd.to_datetime` infers the format from the first value and applies it to all rows. Rows with another format failed, and `errors='coerce'` silently turned them into NaN.
+- **Fix:** Use `format='mixed'` so each value is parsed on its own.
+
 ## Lessons learned
-- In Python, indentation defines the program logic: two of three bugs came from it.
+- In Python, indentation defines the program logic: two of these bugs came from it.
+- Silent failures (no output, hidden NaN) are the most dangerous: always check the results.
 - Every fixed bug should get a test so it can't come back.
