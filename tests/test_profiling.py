@@ -29,3 +29,17 @@ def test_detect_problem_type(sample_df):
 def test_detect_problem_type_missing_target(sample_df):
     with pytest.raises(ValueError):
         detect_problem_type(sample_df, "does_not_exist")
+
+def test_profile_dataset_counts_nulls_and_classes():
+    from autotab.profiling import profile_dataset
+
+    df = pd.DataFrame({
+        'age': [20, None, 35, 40],
+        'label': [1, 0, 1, 1],
+    })
+    profile = profile_dataset(df, target='label')
+
+    assert profile['rows'] == 4
+    assert profile['columns']['age']['nulls'] == 1
+    assert profile['problem_type'] == 'classification'
+    assert profile['class_counts'] == {1: 3, 0: 1}

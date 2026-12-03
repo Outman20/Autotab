@@ -54,3 +54,21 @@ def detect_problem_type(df: pd.DataFrame, target: str) -> str:
         "which can´t be used as a target"
     )
     
+def profile_dataset(df: pd.DataFrame, target: str | None = None) -> dict:
+    """Summarize a dataset: rows, column types, nulls and class balance."""
+    column_types = detect_column_types(df)
+    profile = {
+        'rows': len(df),
+        'columns': {
+            col: {'type': column_types[col], 'nulls': int(df[col].isna().sum())}
+            for col in df.columns
+        },
+    }
+
+    if target:
+        problem_type = detect_problem_type(df, target)
+        profile['problem_type'] = problem_type
+        if problem_type == 'classification':
+            profile['class_counts'] = df[target].value_counts().to_dict()
+
+    return profile
