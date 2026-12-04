@@ -1,6 +1,6 @@
 # AutoTab
 
-AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models, tunes the best candidates, explains which features matter and writes a report.
+AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models, tunes the best candidates, explains which features matter and writes a report. It can be used from the command line, a REST API or a web app.
 
 ## Features
 - Automatic column type detection (numeric, categorical, datetime, text)
@@ -14,6 +14,9 @@ AutoML for tabular data: give it a CSV and a target column, and it detects the p
 - Model explanations with SHAP (feature importance)
 - Automatic Markdown report: dataset profile, model ranking and SHAP importance
 - Optional AI summary of the report with a local LLM (Ollama)
+- REST API with FastAPI (`/health`, `/predict`)
+- Web app with Streamlit
+- Docker image for the API
 - Metrics: accuracy and F1 for classification; MAE, RMSE and R² for regression
 - Command line interface
 - Tests with pytest
@@ -108,6 +111,38 @@ ollama pull llama3.2
 If Ollama is not available, the report is still generated without the summary.
 The summary is AI-generated and may contain errors: the tables in the report are the source of truth.
 
+## REST API
+The API serves the model saved by `train`, so train it first:
+```bash
+python -m autotab.cli train data/sample.csv --target fare
+uvicorn autotab.api:app --reload
+```
+Open http://127.0.0.1:8000/docs for the interactive documentation.
+
+Example request:
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '[{"distance": 5, "passengers": 2, "date": "2024-03-01 14:00"}]'
+```
+```json
+{"predictions": [11.847]}
+```
+
+## Web app
+```bash
+streamlit run app.py
+```
+Upload a CSV, pick the column to predict and click **Run analysis** to see the dataset profile, the model ranking and a SHAP feature importance chart.
+
+## Docker
+Build and run the API in a container (train the model first, it is copied into the image):
+```bash
+docker build -t autotab-api .
+docker run -p 8000:8000 autotab-api
+```
+Then open http://127.0.0.1:8000/docs.
+
 ## Experiment tracking
 Add `--track` to log each model of a comparison to MLflow:
 ```bash
@@ -134,7 +169,10 @@ autotab/
   explain.py        # SHAP feature importance
   report.py         # Markdown report
   summary.py        # optional LLM summary with Ollama
+  api.py            # FastAPI app
   cli.py            # command line interface
+app.py              # Streamlit web app
+Dockerfile          # container for the API
 scripts/
   make_sample.py    # generates data/sample.csv
 tests/              # pytest tests
@@ -145,7 +183,7 @@ data/               # sample data
 - [x] Phase 1: profiling, preprocessing, baseline model, CLI, tests
 - [x] Phase 2: model comparison, Optuna, MLflow
 - [x] Phase 3: SHAP explanations and LLM-generated report
-- [ ] Phase 4: FastAPI, Docker and Streamlit
+- [x] Phase 4: FastAPI, Docker and Streamlit
 - [ ] Phase 5: CI with GitHub Actions
 
 ## Development notes
