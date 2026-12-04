@@ -1,6 +1,6 @@
 # AutoTab
 
-AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models and tunes the best candidates.
+AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models, tunes the best candidates, explains which features matter and writes a report.
 
 ## Features
 - Automatic column type detection (numeric, categorical, datetime, text)
@@ -11,6 +11,9 @@ AutoML for tabular data: give it a CSV and a target column, and it detects the p
 - Model comparison with cross-validation (linear model, Random Forest, Gradient Boosting)
 - Hyperparameter tuning with Optuna (reproducible, seeded)
 - Experiment tracking with MLflow
+- Model explanations with SHAP (feature importance)
+- Automatic Markdown report: dataset profile, model ranking and SHAP importance
+- Optional AI summary of the report with a local LLM (Ollama)
 - Metrics: accuracy and F1 for classification; MAE, RMSE and R² for regression
 - Command line interface
 - Tests with pytest
@@ -75,6 +78,36 @@ Tune a Random Forest with Optuna:
 python -m autotab.cli tune data/sample.csv --target fare --trials 20
 ```
 
+Explain which features matter most (mean absolute SHAP value, in target units):
+```bash
+python -m autotab.cli explain data/sample.csv --target fare --top 5
+```
+```
+                  feature  importance
+        numeric__distance    8.516901
+categorical__passengers_1    0.228689
+categorical__passengers_2    0.160962
+      datetime__date_hour    0.127614
+     datetime__date_month    0.119418
+```
+
+Generate a full Markdown report (saved to `reports/report.md`):
+```bash
+python -m autotab.cli report data/sample.csv --target fare
+```
+
+## AI summary (optional)
+Add `--summary` to append a plain-language summary written by a local LLM:
+```bash
+python -m autotab.cli report data/sample.csv --target fare --summary
+```
+It requires [Ollama](https://ollama.com/download) running locally with the `llama3.2` model:
+```bash
+ollama pull llama3.2
+```
+If Ollama is not available, the report is still generated without the summary.
+The summary is AI-generated and may contain errors: the tables in the report are the source of truth.
+
 ## Experiment tracking
 Add `--track` to log each model of a comparison to MLflow:
 ```bash
@@ -98,6 +131,9 @@ autotab/
   compare.py        # cross-validated model comparison
   tune.py           # Optuna hyperparameter search
   tracking.py       # MLflow logging
+  explain.py        # SHAP feature importance
+  report.py         # Markdown report
+  summary.py        # optional LLM summary with Ollama
   cli.py            # command line interface
 scripts/
   make_sample.py    # generates data/sample.csv
@@ -108,7 +144,7 @@ data/               # sample data
 ## Roadmap
 - [x] Phase 1: profiling, preprocessing, baseline model, CLI, tests
 - [x] Phase 2: model comparison, Optuna, MLflow
-- [ ] Phase 3: SHAP explanations and LLM-generated report
+- [x] Phase 3: SHAP explanations and LLM-generated report
 - [ ] Phase 4: FastAPI, Docker and Streamlit
 - [ ] Phase 5: CI with GitHub Actions
 
