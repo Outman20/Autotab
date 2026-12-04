@@ -12,7 +12,7 @@ def extract_date_features(X: pd.DataFrame) -> pd.DataFrame:
     features = pd.DataFrame(index=X.index)
     for col in X.columns:
         dates = pd.to_datetime(X[col], errors='coerce', format='mixed')
-        features[f'{col}_weekday'] = dates.dt.weekday
+        features[f'{col}_weekday'] = dates.dt.day_of_week
         features[f'{col}_month'] = dates.dt.month
         features[f'{col}_hour'] = dates.dt.hour
     return features
