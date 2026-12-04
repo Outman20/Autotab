@@ -17,6 +17,11 @@ def extract_date_features(X: pd.DataFrame) -> pd.DataFrame:
         features[f'{col}_hour'] = dates.dt.hour
     return features
 
+def date_feature_names(transformer, input_features):
+    """Names of the columns created by extract_date_features."""
+    return [f'{col}_{part}' for col in input_features
+            for part in ('weekday', 'month', 'hour')]
+
 
 def build_preprocessor(df: pd.DataFrame, target: str) -> ColumnTransformer:
     """Build a ColumnTransformer adapted to the column types of df."""
@@ -41,7 +46,7 @@ def build_preprocessor(df: pd.DataFrame, target: str) -> ColumnTransformer:
     ])
 
     datetime_pipeline = Pipeline([
-        ('extract', FunctionTransformer(extract_date_features)),
+                ('extract', FunctionTransformer(extract_date_features,feature_names_out=date_feature_names)),
         ('imputer', SimpleImputer(strategy='most_frequent'))
     ])
 
