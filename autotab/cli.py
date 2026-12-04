@@ -9,6 +9,8 @@ from autotab.profiling import profile_dataset
 from autotab.train import train_baseline
 from autotab.tune import tune_random_forest
 from autotab.tracking import log_ranking
+from autotab.explain import feature_importance
+    
 
 def print_profile(profile: dict) -> None:
     """Print a dataset profile in a readable way."""
@@ -51,6 +53,11 @@ def main():
     tune_parser.add_argument("--target", required=True, help="Column to predict")
     tune_parser.add_argument("--trials", type=int, default=20,
                              help="Number of Optuna trials")
+
+    explain_parser = subparser.add_parser("explain", help="Show feature importance with SHAP")
+    explain_parser.add_argument("data", help="Path to a CSV file")
+    explain_parser.add_argument("--target", required=True, help="Column to predict")
+    explain_parser.add_argument("--top", type=int, default=10, help="Number of top features to show")
     
     args = parser.parse_args()
 
@@ -87,6 +94,11 @@ def main():
         for name, value in params.items():
             print(f"  {name}: {value}")
         print(f"Best score: {score:.4f}")
+
+    elif args.command == "explain":
+        df = pd.read_csv(args.data)
+        importance = feature_importance(df, args.target)
+        print(importance.head(args.top).to_string(index=False))
 
 
 if __name__ == "__main__":
