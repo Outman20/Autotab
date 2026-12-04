@@ -10,7 +10,7 @@ from autotab.train import train_baseline
 from autotab.tune import tune_random_forest
 from autotab.tracking import log_ranking
 from autotab.explain import feature_importance
-    
+from autotab.report import build_report, save_report
 
 def print_profile(profile: dict) -> None:
     """Print a dataset profile in a readable way."""
@@ -58,7 +58,12 @@ def main():
     explain_parser.add_argument("data", help="Path to a CSV file")
     explain_parser.add_argument("--target", required=True, help="Column to predict")
     explain_parser.add_argument("--top", type=int, default=10, help="Number of top features to show")
-    
+
+    report_parser = subparser.add_parser("report", help="Generate a Markdown report")
+    report_parser.add_argument("data", help ="Path to a CSV file")
+    report_parser.add_argument("--target", required =True, help="Column to predict")
+    report_parser.add_argument("--output", default="reports/report.md", help="Where to save the report")
+
     args = parser.parse_args()
 
     if args.command == "train":
@@ -100,6 +105,11 @@ def main():
         importance = feature_importance(df, args.target)
         print(importance.head(args.top).to_string(index=False))
 
+    elif args.command == "report":
+        df = pd.read_csv(args.data)
+        text = build_report(df, args.target)
+        save_report(text, args.output)
+        print(f"Report saved to {args.output}")
 
 if __name__ == "__main__":
     main()
