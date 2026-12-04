@@ -11,6 +11,7 @@ from autotab.tune import tune_random_forest
 from autotab.tracking import log_ranking
 from autotab.explain import feature_importance
 from autotab.report import build_report, save_report
+from autotab.summary import summarize_report
 
 def print_profile(profile: dict) -> None:
     """Print a dataset profile in a readable way."""
@@ -63,6 +64,7 @@ def main():
     report_parser.add_argument("data", help ="Path to a CSV file")
     report_parser.add_argument("--target", required =True, help="Column to predict")
     report_parser.add_argument("--output", default="reports/report.md", help="Where to save the report")
+    report_parser.add_argument("--summary", action="store_true", help="Add an AI summary with Ollama")
 
     args = parser.parse_args()
 
@@ -108,8 +110,14 @@ def main():
     elif args.command == "report":
         df = pd.read_csv(args.data)
         text = build_report(df, args.target)
+        if args.summary:
+            print("Asking Ollama for a summary...")
+            summary = summarize_report(text)
+            if summary:
+                text += "\n\n## AI summary (AI-generated, may contain errors)\n\n" + summary
+            else:
+                print("Ollama not available, skipping summary")
         save_report(text, args.output)
         print(f"Report saved to {args.output}")
-
 if __name__ == "__main__":
     main()
