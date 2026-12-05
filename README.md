@@ -1,7 +1,3 @@
-# AutoTab
-
-![Tests](https://github.com/Outman20/Autotab/actions/workflows/tests.yml/badge.svg)
-
 AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models, tunes the best candidates, explains which features matter and writes a report. It can be used from the command line, a REST API or a web app.
 
 ## Features
@@ -177,9 +173,25 @@ app.py              # Streamlit web app
 Dockerfile          # container for the API
 scripts/
   make_sample.py    # generates data/sample.csv
+  make_taxi_sample.py  # samples NYC taxi data to data/taxi_sample.csv
 tests/              # pytest tests
+.github/workflows/  # CI with GitHub Actions
 data/               # sample data
 ```
+
+## Real-data example: NYC taxi fares
+
+AutoTab was tested on 5,000 trips sampled from the NYC Yellow Taxi dataset (January 2025, 3.5M trips), predicting `fare_amount`. Only features known before the trip were kept, to avoid data leakage. See `scripts/make_taxi_sample.py`.
+
+| Model | RMSE | R² |
+|---|---|---|
+| Gradient Boosting | 4.78 | 0.905 |
+| Random Forest | 5.04 | 0.895 |
+| Linear Regression | 6.01 | 0.843 |
+
+SHAP shows that `trip_distance` drives the prediction, followed by pickup hour and the pickup/dropoff zones, which matches how taxi fares work.
+
+Known limitation: location IDs are detected as numeric, although they are zone codes and should be treated as categorical.
 
 ## Roadmap
 - [x] Phase 1: profiling, preprocessing, baseline model, CLI, tests
