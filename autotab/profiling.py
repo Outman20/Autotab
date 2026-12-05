@@ -4,8 +4,8 @@ CATEGORICAL_RATIO = 0.05
 MAX_NUMERIC_CATEGORIES = 10
 
 def detect_column_types(df: pd.DataFrame) -> dict[str, str]:
-    """"Retrun a mapping column -Y 'numeric'  | 'categorical' | 'datetime |
-    'text' ."""
+    """Return a mapping column -> 'numeric' | 'categorical' | 'datetime' |
+    'text'."""
     types = {}
     n_rows = len(df)
 
@@ -24,7 +24,7 @@ def detect_column_types(df: pd.DataFrame) -> dict[str, str]:
             else:
                 types[name] = 'numeric'
         else:
-            parsed = pd.to_datetime(col, errors='coerce')
+            parsed = pd.to_datetime(col, errors='coerce', format='mixed')
             if parsed.notna().mean() > 0.9:
                 types[name] = 'datetime'
             elif n_rows > 0 and n_unique / n_rows < CATEGORICAL_RATIO:
@@ -35,7 +35,7 @@ def detect_column_types(df: pd.DataFrame) -> dict[str, str]:
     return types
 
 def detect_problem_type(df: pd.DataFrame, target: str) -> str:
-    """"Retrun 'classification' or 'regression' based on the target column
+    """Return 'classification' or 'regression' based on the target column
     type."""
 
     if target not in df.columns:
