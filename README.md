@@ -1,5 +1,7 @@
 # AutoTab
 
+![Tests](https://github.com/Outman20/Autotab/actions/workflows/tests.yml/badge.svg)
+
 AutoML for tabular data: give it a CSV and a target column, and it detects the problem type, preprocesses the data, compares several models, tunes the best candidates, explains which features matter and writes a report. It can be used from the command line, a REST API or a web app.
 
 ## Features
@@ -184,7 +186,7 @@ data/               # sample data
 - [x] Phase 2: model comparison, Optuna, MLflow
 - [x] Phase 3: SHAP explanations and LLM-generated report
 - [x] Phase 4: FastAPI, Docker and Streamlit
-- [ ] Phase 5: CI with GitHub Actions
+- [x] Phase 5: CI with GitHub Actions
 
 ## Development notes
 See [BUGS.md](BUGS.md) for bugs found during development and how they were fixed.
